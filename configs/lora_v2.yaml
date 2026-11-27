@@ -1,0 +1,39 @@
+experiment_name: "v2_masked_balanced_lora"
+base_model_id: "google/gemma-2-2b-it"
+output_dir: "./outputs/gemma-2-2b-pubmedqa-lora-v2"
+seed: 42
+test_size: 0.2
+max_length: 950
+
+balance:
+  enabled: true
+  no_multiplier: 1.5
+  maybe_multiplier: 3
+
+loss_masking: "completion_only"
+
+lora:
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+
+training:
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16
+  learning_rate: 1.0e-4
+  warmup_steps: 10
+  lr_scheduler_type: "cosine"
+  max_grad_norm: 0.3
+  num_train_epochs: 2
+  logging_steps: 10
+  optim: "paged_adamw_8bit"
+  fp16: true
+  gradient_checkpointing: true
