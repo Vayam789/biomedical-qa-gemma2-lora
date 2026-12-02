@@ -78,12 +78,15 @@ We fine-tune [Google's Gemma-2-2B-it](https://huggingface.co/google/gemma-2-2b-i
 
 ## Error Analysis
 
-Remaining failure modes in v2 (65 / 200 errors):
+Examining the exact confusion matrix counts for v2 (`65 / 200` errors):
 
-1. **Ambiguous Evidence Direction (38% of errors):** The abstract presents mixed results (e.g., "Drug X improved outcome A but worsened outcome B"), and the expert label depends on which outcome the expert prioritized.
-2. **Implicit Negation (24% of errors):** The abstract states findings indirectly (e.g., "No significant difference was observed"), which the model misinterprets as affirmative evidence.
-3. **Context Truncation (15% of errors):** Medical abstracts exceeding ~400 words lose critical concluding sentences after tokenization truncation at 950 tokens.
-4. **Minority Class Confusion (23% of errors):** "Maybe" cases where evidence is genuinely borderline remain the hardest — even expert annotators disagree on these labels.
+1. **Over-prediction of `maybe` due to 3× oversampling (26 / 65 errors, 40.0%):** Fixing `maybe` collapse caused `16` true `yes` and `10` true `no` abstracts to shift to `maybe`, explaining the slight `1.5%` dip in overall accuracy (`69.00% → 67.50%`) alongside the `+10.00%` Macro-F1 gain.
+2. **Missed `maybe` cases (18 / 65 errors, 27.7%):** `8` true `maybe` samples were predicted as `yes` and `10` as `no`, highlighting how subtle borderline/inconclusive phrasing remains the hardest decision boundary.
+3. **`no` vs. `yes` confusion (21 / 65 errors, 32.3%):** `14` true `no` abstracts were misclassified as `yes` and `7` true `yes` as `no` (compared to `31` `no → yes` errors in v1, showing v2 reduced false-positive `yes` predictions by more than half).
+
+Example failure cases logged during diagnostic evaluation (v1):
+- *"Is eligibility for a chemotherapy protocol a good prognostic factor for invasive bladder cancer after radical cystectomy?"* — Predicted `NO` | Ground Truth `YES`
+- *"Is it possible to stop treatment with nucleos(t)ide analogs in patients with e-antigen negative chronic hepatitis B?"* — Predicted `NO` | Ground Truth `MAYBE`
 
 ## Project Structure
 
